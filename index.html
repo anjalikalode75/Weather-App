@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A clean, modern, responsive Weather Dashboard UI showcasing current conditions, atmospheric highlights, and a 5-day forecast.">
+  <title>Weather Dashboard UI</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="dashboard-wrapper">
+    <!-- Top Header & City Search -->
+    <header class="dashboard-header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="13" cy="13" r="6" fill="url(#brandSun)" />
+            <path d="M12.5 24.5H23a4.5 4.5 0 0 0 .85-8.92A6 6 0 0 0 12.2 14.3 4 4 0 0 0 12.5 24.5Z" fill="url(#brandCloud)" />
+            <defs>
+              <linearGradient id="brandSun" x1="7" y1="7" x2="19" y2="19" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FDE047" />
+                <stop offset="1" stop-color="#F59E0B" />
+              </linearGradient>
+              <linearGradient id="brandCloud" x1="8" y1="14" x2="27" y2="25" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#F8FAFC" />
+                <stop offset="1" stop-color="#CBD5E1" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1 class="brand-title">SkyCast</h1>
+          <p id="brand-subtitle" class="brand-subtitle">Weather Dashboard &middot; Live Forecast</p>
+        </div>
+      </div>
+
+      <form id="search-form" class="search-form" role="search" aria-label="Search weather by city">
+        <label for="city-search" class="sr-only">Search for a city</label>
+        <div class="search-input-group">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="city-search"
+            name="city"
+            class="search-input"
+            placeholder="Search city (e.g., Nagpur, London, Tokyo)..."
+            autocomplete="off"
+          >
+        </div>
+        <button type="submit" id="search-btn" class="search-btn">
+          <span class="btn-label">Search</span>
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </form>
+    </header>
+
+    <!-- Status Feedback Banner (Loading / Error / Info) -->
+    <div id="status-message" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+    <!-- Main Weather Dashboard Grid -->
+    <main id="dashboard-main" class="dashboard-main">
+      <!-- Current Weather Hero Card -->
+      <section class="card current-weather" aria-labelledby="current-city">
+        <div class="current-header">
+          <div class="location-block">
+            <p class="location-eyebrow">
+              <svg class="pin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span>Current Location</span>
+            </p>
+            <h2 id="current-city" class="city-name">Bengaluru, India</h2>
+            <p id="current-date" class="current-date">Sunday, December 20, 2026 &middot; 11:45 AM</p>
+          </div>
+          <span id="status-pill" class="status-pill">Sample Data</span>
+        </div>
+
+        <div class="current-body">
+          <div class="temp-group">
+            <p id="current-temp" class="current-temp" aria-label="24 degrees Celsius">
+              24<span class="temp-unit">&deg;C</span>
+            </p>
+            <p id="weather-condition" class="weather-condition">Partly Cloudy</p>
+            <p class="temp-range">
+              <span>High <strong id="temp-high">27&deg;</strong></span>
+              <span class="dot-sep" aria-hidden="true">&bull;</span>
+              <span>Low <strong id="temp-low">16&deg;</strong></span>
+            </p>
+          </div>
+
+          <div id="weather-icon-hero" class="weather-icon-hero" role="img" aria-label="Partly cloudy weather icon">
+            <svg viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="heroSunGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FDE047" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="heroSunGrad" x1="30" y1="14" x2="72" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FEF08A" />
+                  <stop offset="0.55" stop-color="#FACC15" />
+                  <stop offset="1" stop-color="#F97316" />
+                </linearGradient>
+                <linearGradient id="heroCloudGrad" x1="28" y1="40" x2="94" y2="86" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FFFFFF" />
+                  <stop offset="0.6" stop-color="#E2E8F0" />
+                  <stop offset="1" stop-color="#94A3B8" />
+                </linearGradient>
+              </defs>
+              <circle cx="52" cy="36" r="34" fill="url(#heroSunGlow)" />
+              <g stroke="#FCD34D" stroke-width="3" stroke-linecap="round" opacity="0.85">
+                <line x1="52" y1="7" x2="52" y2="12" />
+                <line x1="74" y1="15" x2="70.5" y2="18.5" />
+                <line x1="82" y1="36" x2="77" y2="36" />
+                <line x1="30" y1="15" x2="33.5" y2="18.5" />
+                <line x1="22" y1="36" x2="27" y2="36" />
+              </g>
+              <circle cx="52" cy="36" r="18" fill="url(#heroSunGrad)" />
+              <path d="M36 82H83.5C92.6127 82 100 74.6127 100 65.5C100 57.1369 93.7764 50.2286 85.7026 49.1476C83.1538 39.2913 74.2055 32 63.55 32C51.6828 32 41.9301 41.0558 40.8186 52.6335C39.2775 52.2202 37.6644 52 36 52C27.7157 52 21 58.7157 21 67C21 75.2843 27.7157 82 36 82Z" fill="url(#heroCloudGrad)" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="current-footer">
+          <div class="feels-like-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+            </svg>
+            <span class="feels-label">Feels like</span>
+            <strong id="feels-like-value" class="feels-value">25&deg;C</strong>
+          </div>
+          <p id="condition-summary" class="condition-summary">Mild breeze with gentle afternoon clouds</p>
+        </div>
+      </section>
+
+      <!-- Atmospheric Highlights (4 Metric Cards) -->
+      <section class="highlights-section" aria-labelledby="highlights-heading">
+        <div class="section-header">
+          <h2 id="highlights-heading" class="section-title">Today's Highlights</h2>
+          <span class="section-meta">Atmospheric details</span>
+        </div>
+
+        <div class="metrics-grid">
+          <!-- Humidity Card -->
+          <article class="card metric-card">
+            <div class="metric-top">
+              <span class="metric-label">Humidity</span>
+              <span class="metric-icon icon-humidity" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                </svg>
+              </span>
+            </div>
+            <p id="humidity-value" class="metric-value">62<span class="metric-unit">%</span></p>
+            <div class="metric-bar" aria-hidden="true">
+              <span id="humidity-bar" class="metric-bar-fill fill-humidity" style="width: 62%;"></span>
+            </div>
+            <p id="humidity-note" class="metric-note">Comfortable air moisture</p>
+          </article>
+
+          <!-- Wind Speed Card -->
+          <article class="card metric-card">
+            <div class="metric-top">
+              <span class="metric-label">Wind Speed</span>
+              <span class="metric-icon icon-wind" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9.59 4.59A2 2 0 1 1 11 8H2"></path>
+                  <path d="M12.59 19.41A2 2 0 1 0 14 16H2"></path>
+                  <path d="M17.73 7.73A2.5 2.5 0 1 1 19.5 12H2"></path>
+                </svg>
+              </span>
+            </div>
+            <p id="wind-value" class="metric-value">14<span class="metric-unit">km/h</span></p>
+            <div class="metric-meta-row">
+              <span id="wind-badge" class="mini-badge">NE Direction</span>
+            </div>
+            <p id="wind-note" class="metric-note">Light, steady breeze</p>
+          </article>
+
+          <!-- Pressure Card -->
+          <article class="card metric-card">
+            <div class="metric-top">
+              <span class="metric-label">Pressure</span>
+              <span class="metric-icon icon-pressure" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 14l4-4"></path>
+                  <path d="M3.34 19a10 10 0 1 1 17.32 0"></path>
+                  <circle cx="12" cy="14" r="1.5"></circle>
+                </svg>
+              </span>
+            </div>
+            <p id="pressure-value" class="metric-value">1016<span class="metric-unit">hPa</span></p>
+            <div class="metric-bar" aria-hidden="true">
+              <span id="pressure-bar" class="metric-bar-fill fill-pressure" style="width: 58%;"></span>
+            </div>
+            <p id="pressure-note" class="metric-note">Normal &middot; Steady trend</p>
+          </article>
+
+          <!-- Visibility Card -->
+          <article class="card metric-card">
+            <div class="metric-top">
+              <span class="metric-label">Visibility</span>
+              <span class="metric-icon icon-visibility" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </span>
+            </div>
+            <p id="visibility-value" class="metric-value">10<span class="metric-unit">km</span></p>
+            <div class="metric-bar" aria-hidden="true">
+              <span id="visibility-bar" class="metric-bar-fill fill-visibility" style="width: 92%;"></span>
+            </div>
+            <p id="visibility-note" class="metric-note">Clear view across city</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 5-Day Forecast Section -->
+      <section class="forecast-section" aria-labelledby="forecast-heading">
+        <div class="section-header">
+          <h2 id="forecast-heading" class="section-title">5-Day Forecast</h2>
+          <span id="forecast-meta" class="section-meta">Daily outlook &middot; Sample placeholder data</span>
+        </div>
+
+        <div id="forecast-grid" class="forecast-grid">
+          <!-- Day 1: Sunny -->
+          <article class="card forecast-card">
+            <div class="forecast-day-info">
+              <h3 class="forecast-day">Mon</h3>
+              <p class="forecast-date">Dec 21</p>
+            </div>
+            <div class="forecast-icon" role="img" aria-label="Sunny">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="24" cy="24" r="9.5" fill="url(#fcSun1)" />
+                <g stroke="#FCD34D" stroke-width="2.5" stroke-linecap="round">
+                  <line x1="24" y1="5" x2="24" y2="9.5" />
+                  <line x1="24" y1="38.5" x2="24" y2="43" />
+                  <line x1="5" y1="24" x2="9.5" y2="24" />
+                  <line x1="38.5" y1="24" x2="43" y2="24" />
+                  <line x1="10.6" y1="10.6" x2="13.8" y2="13.8" />
+                  <line x1="34.2" y1="34.2" x2="37.4" y2="37.4" />
+                  <line x1="37.4" y1="10.6" x2="34.2" y2="13.8" />
+                  <line x1="13.8" y1="34.2" x2="10.6" y2="37.4" />
+                </g>
+                <defs>
+                  <linearGradient id="fcSun1" x1="15" y1="15" x2="33" y2="33" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FEF08A" />
+                    <stop offset="1" stop-color="#F59E0B" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="forecast-condition-wrap">
+              <p class="forecast-condition">Sunny</p>
+              <p class="forecast-rain">5% rain</p>
+            </div>
+            <div class="forecast-temps">
+              <span class="temp-low">16&deg;</span>
+              <span class="temp-bar" aria-hidden="true">
+                <span class="temp-bar-fill" style="left: 15%; width: 77%;"></span>
+              </span>
+              <span class="temp-high">26&deg;</span>
+            </div>
+          </article>
+
+          <!-- Day 2: Partly Cloudy -->
+          <article class="card forecast-card">
+            <div class="forecast-day-info">
+              <h3 class="forecast-day">Tue</h3>
+              <p class="forecast-date">Dec 22</p>
+            </div>
+            <div class="forecast-icon" role="img" aria-label="Partly Cloudy">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="20" cy="18" r="8" fill="url(#fcSun2)" />
+                <path d="M14 35H34.5C38.6421 35 42 31.6421 42 27.5C42 23.7042 39.1806 20.5666 35.5186 20.0713C34.3652 15.6119 30.314 12.3125 25.4932 12.3125C20.1195 12.3125 15.7024 16.4106 15.199 21.653C14.8087 21.585 14.4083 21.55 14 21.55C10.2721 21.55 7.25 24.5721 7.25 28.3C7.25 32.0003 10.2721 35 14 35Z" fill="url(#fcCloud2)" />
+                <defs>
+                  <linearGradient id="fcSun2" x1="12" y1="10" x2="28" y2="26" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FDE047" />
+                    <stop offset="1" stop-color="#F97316" />
+                  </linearGradient>
+                  <linearGradient id="fcCloud2" x1="10" y1="16" x2="39" y2="36" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#F8FAFC" />
+                    <stop offset="1" stop-color="#94A3B8" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="forecast-condition-wrap">
+              <p class="forecast-condition">Partly Cloudy</p>
+              <p class="forecast-rain">15% rain</p>
+            </div>
+            <div class="forecast-temps">
+              <span class="temp-low">15&deg;</span>
+              <span class="temp-bar" aria-hidden="true">
+                <span class="temp-bar-fill" style="left: 8%; width: 77%;"></span>
+              </span>
+              <span class="temp-high">25&deg;</span>
+            </div>
+          </article>
+
+          <!-- Day 3: Light Rain -->
+          <article class="card forecast-card">
+            <div class="forecast-day-info">
+              <h3 class="forecast-day">Wed</h3>
+              <p class="forecast-date">Dec 23</p>
+            </div>
+            <div class="forecast-icon" role="img" aria-label="Light Rain">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M14 29H34.5C38.6421 29 42 25.6421 42 21.5C42 17.7042 39.1806 14.5666 35.5186 14.0713C34.3652 9.6119 30.314 6.3125 25.4932 6.3125C20.1195 6.3125 15.7024 10.4106 15.199 15.653C14.8087 15.585 14.4083 15.55 14 15.55C10.2721 15.55 7.25 18.5721 7.25 22.3C7.25 26.0003 10.2721 29 14 29Z" fill="url(#fcCloud3)" />
+                <g stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round">
+                  <line x1="17" y1="34" x2="15" y2="40" />
+                  <line x1="25" y1="34" x2="23" y2="41" />
+                  <line x1="33" y1="34" x2="31" y2="39" />
+                </g>
+                <defs>
+                  <linearGradient id="fcCloud3" x1="10" y1="10" x2="39" y2="30" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#E2E8F0" />
+                    <stop offset="1" stop-color="#64748B" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="forecast-condition-wrap">
+              <p class="forecast-condition">Light Rain</p>
+              <p class="forecast-rain is-rainy">70% rain</p>
+            </div>
+            <div class="forecast-temps">
+              <span class="temp-low">14&deg;</span>
+              <span class="temp-bar" aria-hidden="true">
+                <span class="temp-bar-fill fill-cool" style="left: 0%; width: 54%;"></span>
+              </span>
+              <span class="temp-high">21&deg;</span>
+            </div>
+          </article>
+
+          <!-- Day 4: Overcast -->
+          <article class="card forecast-card">
+            <div class="forecast-day-info">
+              <h3 class="forecast-day">Thu</h3>
+              <p class="forecast-date">Dec 24</p>
+            </div>
+            <div class="forecast-icon" role="img" aria-label="Overcast">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22 28H37.5C40.5376 28 43 25.5376 43 22.5C43 19.7082 40.919 17.4024 38.2216 17.0493C37.3728 13.7689 34.3924 11.3438 30.8457 11.3438C26.8901 11.3438 23.6388 14.3602 23.2683 18.2193C22.981 18.1692 22.6863 18.1438 22.3858 18.1438C19.6323 18.1438 17.4 20.3761 17.4 23.1296C17.4 25.8535 19.4596 28 22 28Z" fill="#64748B" />
+                <path d="M12.5 36H32C36.1421 36 39.5 32.6421 39.5 28.5C39.5 24.7042 36.6806 21.5666 33.0186 21.0713C31.8652 16.6119 27.814 13.3125 22.9932 13.3125C17.6195 13.3125 13.2024 17.4106 12.699 22.653C12.3087 22.585 11.9083 22.55 11.5 22.55C7.7721 22.55 4.75 25.5721 4.75 29.3C4.75 33.0003 8.0157 36 12.5 36Z" fill="url(#fcCloud4)" />
+                <defs>
+                  <linearGradient id="fcCloud4" x1="8" y1="16" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#E2E8F0" />
+                    <stop offset="1" stop-color="#94A3B8" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="forecast-condition-wrap">
+              <p class="forecast-condition">Overcast</p>
+              <p class="forecast-rain">30% rain</p>
+            </div>
+            <div class="forecast-temps">
+              <span class="temp-low">15&deg;</span>
+              <span class="temp-bar" aria-hidden="true">
+                <span class="temp-bar-fill fill-cool" style="left: 8%; width: 54%;"></span>
+              </span>
+              <span class="temp-high">22&deg;</span>
+            </div>
+          </article>
+
+          <!-- Day 5: Sunny -->
+          <article class="card forecast-card">
+            <div class="forecast-day-info">
+              <h3 class="forecast-day">Fri</h3>
+              <p class="forecast-date">Dec 25</p>
+            </div>
+            <div class="forecast-icon" role="img" aria-label="Sunny">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="24" cy="24" r="9.5" fill="url(#fcSun5)" />
+                <g stroke="#FCD34D" stroke-width="2.5" stroke-linecap="round">
+                  <line x1="24" y1="5" x2="24" y2="9.5" />
+                  <line x1="24" y1="38.5" x2="24" y2="43" />
+                  <line x1="5" y1="24" x2="9.5" y2="24" />
+                  <line x1="38.5" y1="24" x2="43" y2="24" />
+                  <line x1="10.6" y1="10.6" x2="13.8" y2="13.8" />
+                  <line x1="34.2" y1="34.2" x2="37.4" y2="37.4" />
+                  <line x1="37.4" y1="10.6" x2="34.2" y2="13.8" />
+                  <line x1="13.8" y1="34.2" x2="10.6" y2="37.4" />
+                </g>
+                <defs>
+                  <linearGradient id="fcSun5" x1="15" y1="15" x2="33" y2="33" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FEF08A" />
+                    <stop offset="1" stop-color="#F59E0B" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="forecast-condition-wrap">
+              <p class="forecast-condition">Sunny</p>
+              <p class="forecast-rain">10% rain</p>
+            </div>
+            <div class="forecast-temps">
+              <span class="temp-low">16&deg;</span>
+              <span class="temp-bar" aria-hidden="true">
+                <span class="temp-bar-fill" style="left: 15%; width: 85%;"></span>
+              </span>
+              <span class="temp-high">27&deg;</span>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+      <p id="footer-phase">Internship Task 4 &middot; Phase 3: Open-Meteo API Integration</p>
+      <p id="footer-note" class="footer-note">Search any city to load live weather data from Open-Meteo.</p>
+    </footer>
+  </div>
+</body>
+</html>
